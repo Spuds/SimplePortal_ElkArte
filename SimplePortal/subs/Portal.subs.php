@@ -675,7 +675,7 @@ function getBlockInfo($column_id = null, $block_id = null, $state = null, $show 
 				'visibility' => $row['visibility'],
 				'state' => empty($row['state']) ? 0 : 1,
 				'force_view' => $row['force_view'],
-				'collapsed' => $context['user']['is_guest'] ? !empty($_COOKIE['sp_block_' . $row['id_block']]) : !empty($options['sp_block_' . $row['id_block']]),
+				'collapsed' => User::$info->is_guest ? !empty($_COOKIE['sp_block_' . $row['id_block']]) : !empty($options['sp_block_' . $row['id_block']]),
 				'parameters' => [],
 			];
 		}

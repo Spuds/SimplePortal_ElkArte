@@ -27,11 +27,41 @@ class PortalRefresh extends AbstractController
 	protected $_block_id;
 
 	/**
+	 * Refresh responses are single block fragments, not pages.
+	 *
+	 * The board stats block only needs $txt/$scripturl, so it can skip the whole
+	 * theme bootstrap (theme object, template layers, user context, language and
+	 * BBC parser loading).  The who's online block keeps it: its optional online
+	 * today integration loads a template, it may build default avatars from the
+	 * theme directories and it re-registers its refresh JS through the theme.
+	 */
+	public function needTheme($action = '')
+	{
+		return !in_array($this->_req->getQuery('sa', 'trim|strval', ''), ['boardstats'], true);
+	}
+
+	/**
+	 * Don't count refreshes as page views.
+	 *
+	 * These run every few seconds for each open portal tab, they would otherwise
+	 * write to the online log and bump the hit stats on every single call.
+	 */
+	public function trackStats($action = '')
+	{
+		return false;
+	}
+
+	/**
 	 * This method is executed before any action handler.
 	 * Loads common things for all methods
 	 */
 	public function pre_dispatch()
 	{
+		// The theme normally loads the base lexicon (loadUserContext), but the
+		// board stats refresh skips the theme, so make sure it is there.  This is
+		// a no-op when it has already been loaded.
+		Txt::load('index+Addons', true, true);
+
 		Txt::load('SimplePortal');
 		require_once(ADDONSDIR . '/SimplePortal/subs/Portal.subs.php');
 		require_once(ADDONSDIR . '/SimplePortal/subs/spblocks/SPAbstractBlock.php');
@@ -120,7 +150,7 @@ class PortalRefresh extends AbstractController
 	 */
 	private function _check_access()
 	{
-		global $context, $modSettings, $settings, $maintenance;
+		global $modSettings, $settings, $maintenance;
 
 		// Not for guests etc.
 		if (User::$info->is_guest || (int) User::$info->id === 0 || User::$info->possibly_robot)
@@ -132,7 +162,7 @@ class PortalRefresh extends AbstractController
 		if (!empty($modSettings['sp_disableMobile'])
 			|| !empty($settings['disable_sp'])
 			|| empty($modSettings['sp_portal_mode'])
-			|| (empty($modSettings['allow_guestAccess']) && $context['user']['is_guest'])
+			|| (empty($modSettings['allow_guestAccess']) && User::$info->is_guest)
 			|| ((!empty($modSettings['sp_maintenance']) || !empty($maintenance)) && !allowedTo('admin_forum')))
 		{
 			$this->_request = false;

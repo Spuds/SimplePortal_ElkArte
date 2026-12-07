@@ -175,20 +175,29 @@ class PortalMain extends AbstractController implements FrontpageInterface
 
 		// Used to show/hide the portal front page options
 		theme()->addInlineJavascript('
-			$(\'#front_page\').on(\'change\', function() {
-				let $base = $(\'#sp_portal_mode\').parent();
-				
-				if ($(this).val() === \'PortalMain\')
-				{
-					$base.fadeIn();
-					$base.prev().fadeIn();
-				}
-				else
-				{
-					$base.fadeOut();
-					$base.prev().fadeOut();
-				}
-			}).change();', true);
+			let frontPage = document.getElementById("front_page");
+			let portalMode = document.getElementById("sp_portal_mode");
+
+			if (frontPage && portalMode)
+			{
+				let base = portalMode.parentNode;
+
+				frontPage.addEventListener("change", function() {
+					if (this.value.endsWith("PortalMain"))
+					{
+						base.style.display = "";
+						base.previousElementSibling.style.display = "";
+					}
+					else
+					{
+						base.style.display = "none";
+						base.previousElementSibling.style.display = "none";
+					}
+				});
+
+				// Trigger change event
+				frontPage.dispatchEvent(new Event("change"));
+			}', true);
 
 		// Adds Frontpage, Integrate and Standalone portal mode options.
 		return [['select', 'sp_portal_mode', explode('|', $txt['sp_portal_mode_options'])]];

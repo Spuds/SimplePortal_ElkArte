@@ -178,12 +178,6 @@ function sportal_init($standalone = false)
 				'url' => $scripturl . '?action=forum',
 				'name' => $context['forum_name'],
 			];
-
-			// If we are on the portal, then we need to set up some basic metadata for the page
-			if (empty($_GET['page']) && empty($_GET['article']) && empty($_GET['category']))
-			{
-				MetadataIntegrate::prepare_basic_metadata();
-			}
 		}
 
 		if (!empty($context['breadcrumbs']) && $modSettings['sp_portal_mode'] === 1)
@@ -226,6 +220,12 @@ function sportal_init($standalone = false)
 	// Add the portal template
 	theme()->getTemplates()->load('Portal');
 	theme()->getLayers()->add('portal');
+
+	// If we are on the portal frontPage, then we need to set up some basic metadata for the page
+	if (isset($context['current_action']) && $context['current_action'] === 'home')
+	{
+		MetadataIntegrate::prepare_basic_metadata();
+	}
 
 	$is_loading = false;
 }
@@ -1754,11 +1754,6 @@ function sportal_parse_content($body, $type, $output_method = 'echo')
 			break;
 		case 'php':
 			global $txt;
-
-			if (!allowedTo('admin_forum'))
-			{
-				throw new Exception('cannot_admin_forum', true);
-			}
 
 			$body = trim(un_htmlspecialchars($body));
 			if (str_starts_with($body, '<?php'))

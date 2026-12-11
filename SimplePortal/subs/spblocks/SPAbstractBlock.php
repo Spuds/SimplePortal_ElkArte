@@ -127,6 +127,16 @@ abstract class SPAbstractBlock
 	 */
 	public function auto_refresh()
 	{
+		global $context;
+
+		// A refresh response is a fragment: there is no theme, template engine or
+		// page to attach the refresh JS to, and re-registering it inside the
+		// fragment would nest the interval.
+		if (empty($context['theme_instance']))
+		{
+			return;
+		}
+
 		// Be reasonable on the refresh, do not beat on the server
 		$refresh = (max((int) $this->refresh['refresh_value'], 30)) * 1000;
 

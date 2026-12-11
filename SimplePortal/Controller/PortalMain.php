@@ -41,6 +41,17 @@ class PortalMain extends AbstractController implements FrontpageInterface
 			redirectexit();
 		}
 
+		// The portal template and layers are only added by sportal_init(), and
+		// that deliberately skips api/xml requests.  A request that still ends up
+		// on a portal action (e.g. an unknown action carrying ?api, such as
+		// action=PortalRefresh;sa=boardstats;api falling back to the front page)
+		// has no portal template to render, so answer it with an empty fragment
+		// instead of letting obExit() fail on a missing sub template.
+		if (!theme()->getLayers()->hasLayer('portal'))
+		{
+			obExit(false);
+		}
+
 		$context['page_title'] = sprintf($txt['forum_index'], $context['forum_name']);
 
 		if (isset($context['page_title_html_safe']))

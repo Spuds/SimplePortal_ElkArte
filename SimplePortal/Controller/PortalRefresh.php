@@ -27,17 +27,11 @@ class PortalRefresh extends AbstractController
 	protected $_block_id;
 
 	/**
-	 * Refresh responses are single block fragments, not pages.
-	 *
-	 * The board stats block only needs $txt/$scripturl, so it can skip the whole
-	 * theme bootstrap (theme object, template layers, user context, language and
-	 * BBC parser loading).  The who's online block keeps it: its optional online
-	 * today integration loads a template, it may build default avatars from the
-	 * theme directories and it re-registers its refresh JS through the theme.
+	 * Refresh responses are single block fragments, but often need the theme.
 	 */
 	public function needTheme($action = '')
 	{
-		return !in_array($this->_req->getQuery('sa', 'trim|strval', ''), ['boardstats'], true);
+		return true; //!in_array($this->_req->getQuery('sa', 'trim|strval', ''), ['boardstats'], true);
 	}
 
 	/**
@@ -57,12 +51,7 @@ class PortalRefresh extends AbstractController
 	 */
 	public function pre_dispatch()
 	{
-		// The theme normally loads the base lexicon (loadUserContext), but the
-		// board stats refresh skips the theme, so make sure it is there.  This is
-		// a no-op when it has already been loaded.
-		Txt::load('index+Addons', true, true);
-
-		Txt::load('SimplePortal');
+		Txt::load('SimplePortal+Index+Addons');
 		require_once(ADDONSDIR . '/SimplePortal/subs/Portal.subs.php');
 		require_once(ADDONSDIR . '/SimplePortal/subs/spblocks/SPAbstractBlock.php');
 

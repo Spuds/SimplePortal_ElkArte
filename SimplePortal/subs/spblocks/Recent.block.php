@@ -10,6 +10,7 @@
  */
 
 use ElkArte\Database\QueryInterface;
+use ElkArte\Http\Headers;
 use ElkArte\User;
 
 /**
@@ -53,6 +54,12 @@ class RecentBlock extends SPAbstractBlock
 	 */
 	public function setup($parameters, $id)
 	{
+		// This block shows unread/new state to members, so make sure the page is not restored from the browser's bfcache.
+		if (!User::$info->is_guest)
+		{
+			Headers::instance()->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+		}
+
 		// Clean the parameters for this block
 		$boards = !empty($parameters['boards']) ? explode('|', $parameters['boards']) : null;
 		$limit = !empty($parameters['limit']) ? (int) $parameters['limit'] : 5;

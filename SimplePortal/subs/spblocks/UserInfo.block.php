@@ -9,6 +9,7 @@
  * @version 2.0.0
  */
 
+use ElkArte\Http\Headers;
 use ElkArte\MembersList;
 use ElkArte\User;
 
@@ -32,6 +33,13 @@ class UserInfoBlock extends SPAbstractBlock
 	public function setup($parameters, $id)
 	{
 		global $context, $scripturl, $txt, $color_profile;
+
+		// The block shows unread counts/links for members, so make sure the page is
+		// not restored from the browser's back-forward cache.
+		if (!User::$info->is_guest)
+		{
+			Headers::instance()->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+		}
 
 		$this->data['session_id'] = $context['session_id'];
 		$this->data['session_var'] = $context['session_var'];

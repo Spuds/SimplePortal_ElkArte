@@ -17,6 +17,11 @@ hr {
 	border-collapse: collapse;
 }
 
+.sp_recenttopicmore td {
+	padding: 0.1rem 0;
+	line-height: 1.5;
+}
+
 .sp_middle {
 	vertical-align: middle;
 }

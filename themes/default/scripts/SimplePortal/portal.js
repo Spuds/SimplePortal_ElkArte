@@ -289,7 +289,7 @@ function sp_showMoreSmileys (postbox, sTitleText, sPickText, sCloseText, elk_the
 	const spSmileyBlob = new Blob([spSmileyHtml], {type: 'text/html'});
 	const spSmileyUrl = URL.createObjectURL(spSmileyBlob);
 
-	this.oSmileyPopupWindow = window.open(spSmileyUrl, 'add_smileys', 'toolbar=no,location=no,status=no,menubar=no,scrollbars=yes,width=480,height=220,resizable=yes');
+	this.oSmileyPopupWindow = window.open(spSmileyUrl, 'add_smileys', 'toolbar=no,location=no,status=no,menubar=no,scrollbars=yes,width=640,height=480,resizable=yes');
 	URL.revokeObjectURL(spSmileyUrl);
 }
 
@@ -555,7 +555,7 @@ function sp_change_status (id, type)
 function sp_on_status_received (XMLDoc)
 {
 	// If it is not valid then clean up
-	if (!XMLDoc || !XMLDoc.getElementsByTagName('elk'))
+	if (!XMLDoc || !XMLDoc.getElementsByTagName('elk')[0])
 	{
 		return false;
 	}
@@ -644,7 +644,7 @@ function sp_change_format (text, from, to)
 function sp_on_format_received (XMLDoc)
 {
 	// If it is not valid then clean up
-	if (!XMLDoc || !XMLDoc.getElementsByTagName('elk'))
+	if (!XMLDoc || !XMLDoc.getElementsByTagName('elk')[0])
 	{
 		return false;
 	}
